@@ -63,5 +63,16 @@ Skills del proyecto en `.claude/skills/`; se escriben en el chat de Claude Code:
 Personalizar a mano: **este archivo (CLAUDE.md) es la memoria** de Claude sobre tu despacho y tus reglas;
 **`shared/css/aec-theme.css`** (bloque `:root`) tiene tus colores; el logo es `shared/img/logo_igb.png`.
 
+## Web app instalable (PWA)
+- El kit se instala como app en computadora y celular: `manifest.webmanifest`, `sw.js` (raíz) y
+  `shared/js/pwa.js` (registra el service worker y muestra «Instalar app» en el launcher).
+- Cada página nueva (por ejemplo `tools/06-…`) debe llevar en su `<head>` las mismas etiquetas que las demás:
+  `manifest`, `apple-touch-icon`, `apple-mobile-web-app-*` y `<script src="…/shared/js/pwa.js" defer>`.
+  Agrega su `index.html` y sus `.js` a `PRECACHE` en `sw.js` y un acceso en `shortcuts` del manifiesto.
+- Si cambias el logo, vuelve a generar los íconos de `shared/img/icons/` (192, 512, maskable 512 y apple-touch 180)
+  con fondo `#05070d`.
+- `sw.js` usa primero la red: los cambios publicados se ven al recargar; sin internet abre la copia guardada.
+  Nunca guarda en caché llamadas a Anthropic ni a Google.
+
 ## Resultados
 - Todo lo que genera el kit es **de referencia**. Nada sustituye la validación del responsable del proyecto.
