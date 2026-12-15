@@ -22,12 +22,28 @@ export function getKey(name) {
   try { return localStorage.getItem(STORAGE_PREFIX + name) || ''; } catch { return ''; }
 }
 
+// Una clave guardada NO se borra al guardar con el campo vacío: solo se reemplaza
+// por otra clave nueva. Para quitarla hay que usar clearKey (botón «Borrar claves»,
+// que pide confirmación). No cambies STORAGE_PREFIX ni los nombres de KEYS: si
+// cambian, el navegador ya no encuentra las claves guardadas.
 export function setKey(name, value) {
+  const v = String(value || '').trim();
+  if (!v) return true; // vacío = conservar la clave que ya estaba
   try {
-    if (value) localStorage.setItem(STORAGE_PREFIX + name, value.trim());
-    else localStorage.removeItem(STORAGE_PREFIX + name);
+    localStorage.setItem(STORAGE_PREFIX + name, v);
+    keepStorage();
     return true;
   } catch { return false; }
+}
+
+export function clearKey(name) {
+  try { localStorage.removeItem(STORAGE_PREFIX + name); return true; } catch { return false; }
+}
+
+// Pide al navegador que no limpie solo los datos de este sitio (las claves)
+// cuando le falte espacio.
+export function keepStorage() {
+  try { navigator.storage?.persist?.(); } catch { /* no disponible */ }
 }
 
 export function hasClaudeKey() { return getKey(KEYS.anthropic).startsWith('sk-ant-'); }

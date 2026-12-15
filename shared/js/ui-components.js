@@ -1,7 +1,7 @@
 // IGB AEC Suite — shared UI pieces: header, settings dialog, toasts, banners,
 // formatters, Excel export. No framework; plain DOM.
 
-import { KEYS, getKey, setKey, CLAUDE_MODEL } from './claude-client.js';
+import { KEYS, getKey, setKey, clearKey, keepStorage, CLAUDE_MODEL } from './claude-client.js';
 
 const SHARED = new URL('../', import.meta.url);
 export const LOGO_URL = new URL('img/logo_igb.png', SHARED).href;
@@ -81,7 +81,7 @@ export function openSettings({ gemini = false } = {}) {
           <div class="field">
             <label for="k-anthropic">API key de Anthropic (Claude)</label>
             <input id="k-anthropic" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" value="${escapeHtml(getKey(KEYS.anthropic))}">
-            <span class="hint">Modelo: <code>${CLAUDE_MODEL}</code>. Se guarda solo en este navegador.</span>
+            <span class="hint">Modelo: <code>${CLAUDE_MODEL}</code>. Se guarda solo en este navegador y se conserva: si dejas el campo vacío, la clave guardada no se borra.</span>
           </div>
           ${gemini ? `
           <div class="field">
@@ -99,6 +99,7 @@ export function openSettings({ gemini = false } = {}) {
         </div>
       </form>`;
     document.body.appendChild(dlg);
+    keepStorage();
     dlg.addEventListener('close', () => {
       const action = dlg.returnValue;
       if (action === 'save') {
@@ -106,9 +107,13 @@ export function openSettings({ gemini = false } = {}) {
         if (gemini) setKey(KEYS.gemini, dlg.querySelector('#k-gemini').value);
         toast('Ajustes guardados', 'ok');
       } else if (action === 'clear') {
-        setKey(KEYS.anthropic, '');
-        setKey(KEYS.gemini, '');
-        toast('Claves borradas de este navegador');
+        if (confirm('¿Seguro que quieres BORRAR tus claves de este navegador? Tendrás que pegarlas otra vez.')) {
+          clearKey(KEYS.anthropic);
+          clearKey(KEYS.gemini);
+          toast('Claves borradas de este navegador');
+        } else {
+          toast('Tus claves siguen guardadas', 'ok');
+        }
       }
       dlg.remove();
       resolve(action === 'save');
