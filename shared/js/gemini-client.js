@@ -5,7 +5,8 @@
 
 import { KEYS, getKey, AECError } from './claude-client.js';
 
-export const GEMINI_IMAGE_MODELS = ['gemini-3.1-flash-image', 'gemini-2.5-flash-image'];
+// Orden de intento: si uno falla (saturado o retirado), se prueba el siguiente.
+export const GEMINI_IMAGE_MODELS = ['gemini-3.1-flash-image', 'gemini-3-pro-image', 'gemini-3.1-flash-image-preview', 'gemini-2.5-flash-image'];
 const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 export function hasGeminiKey() { return getKey(KEYS.gemini).length > 20; }
@@ -24,7 +25,10 @@ async function callModel(model, { prompt, images, aspectRatio, signal }) {
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const msg = body?.error?.message || `HTTP ${res.status}`;
+    let msg = body?.error?.message || `HTTP ${res.status}`;
+    if (res.status === 429 && /quota|billing|plan/i.test(msg)) {
+      msg = 'tu cuenta de Google no tiene cuota para generar imágenes. Activa la facturación en aistudio.google.com (Get API key → Set up billing).';
+    }
     throw new AECError(`Gemini (${model}): ${msg}`, { code: res.status === 429 ? 'rate_limit' : res.status === 400 || res.status === 403 ? 'auth' : 'api' });
   }
   const out = body?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData || p.inline_data);

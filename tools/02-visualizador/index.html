@@ -237,7 +237,7 @@ $('#form').addEventListener('submit', async (ev) => {
   const planTask = (async () => {
     if (!useBackup && hasClaudeKey()) {
       try {
-        const { data } = await generateJSON({ system: SYSTEM, prompt: buildPrompt(text), schema: SCHEMA, effort: 'low', maxTokens: 32000, geminiModels: ['gemini-3.5-flash', 'gemini-3.1-pro-preview'] });
+        const { data } = await generateJSON({ system: SYSTEM, prompt: buildPrompt(text), schema: SCHEMA, effort: 'low', maxTokens: 32000, geminiModels: ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.1-pro-preview'] });
         if (!data?.niveles?.some((n) => n.espacios?.length)) throw new Error('plano vacío');
         wp.stop(); showPlan(data, { seconds: wp.elapsed(), source: 'api' });
         return;

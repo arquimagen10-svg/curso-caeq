@@ -8,7 +8,8 @@ import { getKey, KEYS, AECError } from './claude-client.js';
 
 const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 // Quality first, then speed. All verified available for the workshop key (2026-09-29).
-export const GEMINI_TEXT_MODELS = ['gemini-3.1-pro-preview', 'gemini-3.5-flash', 'gemini-2.5-flash'];
+// Primero los que funcionan en el plan gratis de Google; el modelo pro (pide facturación) al final.
+export const GEMINI_TEXT_MODELS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.1-pro-preview'];
 
 export function hasGeminiTextKey() { return getKey(KEYS.gemini).length > 20; }
 
